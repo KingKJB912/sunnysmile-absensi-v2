@@ -123,9 +123,17 @@ type Device struct {
 	Mode            string
 	Direction       string
 	LastSeen        *time.Time
+	Online          bool
 	Active          bool
 	FirmwareVersion string
 }
+
+// DeviceOnlineWindow = ambang "online" di UI; DeviceHeartbeat = jeda tulis last_seen.
+// Heartbeat harus jauh lebih kecil dari window agar status tidak berkedip.
+const (
+	DeviceOnlineWindow = 30 * time.Second
+	DeviceHeartbeat    = 10 * time.Second
+)
 
 type Schedule struct {
 	ID        int64

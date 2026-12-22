@@ -695,8 +695,9 @@ func (s *Store) SetDeviceDirection(ctx context.Context, deviceID, direction stri
 func (s *Store) ListDevices(ctx context.Context) ([]domain.Device, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT device_id, COALESCE(name, ''), COALESCE(location, ''), mode,
-		       COALESCE(direction, 'masuk'), last_seen, active, COALESCE(firmware_version, '')
-		FROM devices ORDER BY name, device_id`)
+		       COALESCE(direction, 'masuk'), last_seen, active, COALESCE(firmware_version, ''),
+		       last_seen IS NOT NULL AND last_seen > now() - ($1::int * interval '1 second')
+		FROM devices ORDER BY name, device_id`, int(domain.DeviceOnlineWindow.Seconds()))
 	if err != nil {
 		return nil, err
 	}
@@ -706,7 +707,7 @@ func (s *Store) ListDevices(ctx context.Context) ([]domain.Device, error) {
 	for rows.Next() {
 		var d domain.Device
 		if err := rows.Scan(&d.ID, &d.Name, &d.Location, &d.Mode,
-			&d.Direction, &d.LastSeen, &d.Active, &d.FirmwareVersion); err != nil {
+			&d.Direction, &d.LastSeen, &d.Active, &d.FirmwareVersion, &d.Online); err != nil {
 			return nil, err
 		}
 		out = append(out, d)
@@ -718,10 +719,11 @@ func (s *Store) GetDevice(ctx context.Context, deviceID string) (*domain.Device,
 	var d domain.Device
 	err := s.pool.QueryRow(ctx, `
 		SELECT device_id, COALESCE(name, ''), COALESCE(location, ''), mode,
-		       COALESCE(direction, 'masuk'), last_seen, active, COALESCE(firmware_version, '')
-		FROM devices WHERE device_id=$1`, deviceID).
+		       COALESCE(direction, 'masuk'), last_seen, active, COALESCE(firmware_version, ''),
+		       last_seen IS NOT NULL AND last_seen > now() - ($2::int * interval '1 second')
+		FROM devices WHERE device_id=$1`, deviceID, int(domain.DeviceOnlineWindow.Seconds())).
 		Scan(&d.ID, &d.Name, &d.Location, &d.Mode, &d.Direction,
-			&d.LastSeen, &d.Active, &d.FirmwareVersion)
+			&d.LastSeen, &d.Active, &d.FirmwareVersion, &d.Online)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -742,15 +744,16 @@ func (s *Store) UpsertDevice(ctx context.Context, deviceID, name, location strin
 	return err
 }
 
-// Heartbeat murah: tulis maksimal sekali per 30 detik.
+// Heartbeat murah: tulis maksimal sekali per DeviceHeartbeat (10 detik),
+// jauh di bawah DeviceOnlineWindow (30 detik) agar badge tidak berkedip.
 func (s *Store) TouchDeviceSeen(ctx context.Context, deviceID string) {
 	if deviceID == "" {
 		return
 	}
 	_, _ = s.pool.Exec(ctx, `
 		UPDATE devices SET last_seen=now()
-		WHERE device_id=$1 AND (last_seen IS NULL OR last_seen < now() - interval '30 seconds')`,
-		deviceID)
+		WHERE device_id=$1 AND (last_seen IS NULL OR last_seen < now() - ($2::int * interval '1 second'))`,
+		deviceID, int(domain.DeviceHeartbeat.Seconds()))
 }
 
 // ── JADWAL & HARI LIBUR ──

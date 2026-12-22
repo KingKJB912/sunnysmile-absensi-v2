@@ -45,7 +45,7 @@
         <tr>
           <td><strong>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}</strong><div class="meta num">{{.ID}}</div></td>
           <td>{{if .Location}}{{.Location}}{{else}}—{{end}}</td>
-          <td>{{if online .LastSeen}}<span class="badge hadir">Online</span>{{else}}<span class="badge belum">Offline</span>{{end}}</td>
+          <td>{{if .Online}}<span class="badge hadir">Online</span>{{else}}<span class="badge belum">Offline</span>{{end}}</td>
           <td><span class="badge">{{.Mode}}</span></td>
           <td class="num">{{dt .LastSeen}}</td>
         </tr>

@@ -42,13 +42,7 @@ func (a *App) buildPublicSnapshot(ctx context.Context) (publicSnapshot, error) {
 		device = &devices[0]
 	}
 
-	online := false
-	if device != nil && device.LastSeen != nil {
-		online = time.Since(*device.LastSeen) < 30*time.Second
-		if time.Until(*device.LastSeen) > 0 {
-			online = true
-		}
-	}
+	online := device != nil && device.Online
 
 	today := a.today()
 	count, lastTap, err := a.store.TodayTapStats(ctx, today)

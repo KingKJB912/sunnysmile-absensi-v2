@@ -32,7 +32,7 @@ func (a *App) systemPage(w http.ResponseWriter, r *http.Request) {
 	devices, _ := a.store.ListDevices(ctx)
 	onlineCount := 0
 	for _, d := range devices {
-		if d.Active && d.LastSeen != nil && time.Since(*d.LastSeen) < 30*time.Second {
+		if d.Active && d.Online {
 			onlineCount++
 		}
 	}

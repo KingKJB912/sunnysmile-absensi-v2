@@ -14,6 +14,11 @@ func (a *App) devicesPage(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "gagal memuat perangkat", http.StatusInternalServerError)
 		return
 	}
+	// Polling 5 detik dari app.js hanya meminta tabel perangkat.
+	if r.URL.Query().Get("frag") == "rows" {
+		a.render.fragment(w, "devices", "rows", map[string]any{"Devices": devices})
+		return
+	}
 	var edit *domain.Device
 	if id := strings.TrimSpace(r.URL.Query().Get("edit")); id != "" {
 		for i := range devices {

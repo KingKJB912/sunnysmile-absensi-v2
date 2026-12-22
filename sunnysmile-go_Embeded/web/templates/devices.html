@@ -1,12 +1,4 @@
-{{define "content"}}
-<div class="page-head">
-  <div>
-    <p class="eyebrow">Perangkat</p>
-    <h1>RFID reader &amp; status</h1>
-    <p class="lead">Status online dihitung dari heartbeat polling mode (≤30 detik). Device key tetap global dari environment.</p>
-  </div>
-</div>
-
+{{define "rows"}}
 <section class="card">
   <div class="panel-head"><h2>Daftar perangkat</h2><span class="meta">{{len .Devices}} device</span></div>
   <div class="table-wrap">
@@ -19,7 +11,7 @@
           <td>{{if .Location}}{{.Location}}{{else}}—{{end}}</td>
           <td>
             {{if .Active}}
-              {{if online .LastSeen}}<span class="badge hadir">Online</span>
+              {{if .Online}}<span class="badge hadir">Online</span>
               {{else}}<span class="badge belum">Offline</span>{{end}}
             {{else}}<span class="badge libur">Nonaktif</span>{{end}}
           </td>
@@ -41,6 +33,18 @@
     </table>
   </div>
 </section>
+{{end}}
+
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Perangkat</p>
+    <h1>RFID reader &amp; status</h1>
+    <p class="lead">Status online dihitung dari heartbeat polling mode (≤30 detik, dihitung jam database). Device key tetap global dari environment.</p>
+  </div>
+</div>
+
+<div data-live-src="/admin/devices?frag=rows" data-live-every="5000">{{template "rows" .}}</div>
 
 <section class="card" id="form">
   <div class="panel-head"><h2>{{if .EditDevice}}Edit perangkat{{else}}Tambah perangkat{{end}}</h2><span class="meta">Device ID unik</span></div>

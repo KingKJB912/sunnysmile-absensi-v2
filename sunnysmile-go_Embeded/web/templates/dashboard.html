@@ -1,3 +1,30 @@
+{{define "devices"}}
+<section class="card">
+  <div class="panel-head"><h2>Mode alat</h2><span class="meta">sinkron ±5 detik</span></div>
+  <div class="log-list">
+  {{range .Devices}}
+    <div class="log-row">
+      <div>
+        <strong>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}</strong>
+        <div class="meta">{{.ID}}{{if .Location}} · {{.Location}}{{end}} · {{if not .Active}}nonaktif{{else if .Online}}online{{else}}offline{{end}}</div>
+      </div>
+      <div class="actions">
+        <span class="badge {{if eq .Mode "enroll"}}sakit{{else}}hadir{{end}}">{{.Mode}}</span>
+        <form method="post" action="/admin/mode" class="inline">
+          <input type="hidden" name="device_id" value="{{.ID}}">
+          <input type="hidden" name="mode" value="{{if eq .Mode "enroll"}}absen{{else}}enroll{{end}}">
+          <button class="btn btn-sm" type="submit">Set {{if eq .Mode "enroll"}}ABSEN{{else}}ENROLL{{end}}</button>
+        </form>
+      </div>
+    </div>
+  {{else}}
+    <p class="empty">Belum ada device.</p>
+  {{end}}
+  </div>
+  <div class="panel-note">Tombol ini mengganti mode di server; firmware polling setiap 1 detik sehingga LCD ikut berubah.</div>
+</section>
+{{end}}
+
 {{define "content"}}
 <span id="dashboard-live" hidden></span>
 <div class="page-head">
@@ -20,30 +47,7 @@
   <div class="card kpi"><span class="kpi-label">Belum absen</span><span class="kpi-value num">{{.Belum}}</span><span class="kpi-sub">hari ini</span></div>
 </div>
 
-<section class="card">
-  <div class="panel-head"><h2>Mode alat</h2><span class="meta">sinkron ±1 detik</span></div>
-  <div class="log-list">
-  {{range .Devices}}
-    <div class="log-row">
-      <div>
-        <strong>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}</strong>
-        <div class="meta">{{.ID}}{{if .Location}} · {{.Location}}{{end}} · {{if online .LastSeen}}online{{else}}offline{{end}}</div>
-      </div>
-      <div class="actions">
-        <span class="badge {{if eq .Mode "enroll"}}sakit{{else}}hadir{{end}}">{{.Mode}}</span>
-        <form method="post" action="/admin/mode" class="inline">
-          <input type="hidden" name="device_id" value="{{.ID}}">
-          <input type="hidden" name="mode" value="{{if eq .Mode "enroll"}}absen{{else}}enroll{{end}}">
-          <button class="btn btn-sm" type="submit">Set {{if eq .Mode "enroll"}}ABSEN{{else}}ENROLL{{end}}</button>
-        </form>
-      </div>
-    </div>
-  {{else}}
-    <p class="empty">Belum ada device.</p>
-  {{end}}
-  </div>
-  <div class="panel-note">Tombol ini mengganti mode di server; firmware polling setiap 1 detik sehingga LCD ikut berubah.</div>
-</section>
+<div data-live-src="/admin?frag=devices" data-live-every="5000">{{template "devices" .}}</div>
 
 <div class="grid-2">
   <section class="card">

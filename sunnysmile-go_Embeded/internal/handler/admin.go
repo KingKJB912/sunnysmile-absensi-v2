@@ -18,6 +18,17 @@ func (a *App) dashboard(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	today := a.today()
 
+	// Polling 5 detik dari app.js hanya meminta blok "Mode alat".
+	if r.URL.Query().Get("frag") == "devices" {
+		devices, err := a.store.ListDevices(ctx)
+		if err != nil {
+			http.Error(w, "gagal memuat data", http.StatusInternalServerError)
+			return
+		}
+		a.render.fragment(w, "dashboard", "devices", map[string]any{"Devices": devices})
+		return
+	}
+
 	st, err := a.store.GetSettings(ctx)
 	if err != nil {
 		slog.Error("dashboard: settings", "err", err)

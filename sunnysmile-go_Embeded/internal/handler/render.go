@@ -19,7 +19,6 @@ func newRenderer(fsys fs.FS) (*renderer, error) {
 	funcs := template.FuncMap{
 		"hhmm":        hhmm,
 		"dt":          dt,
-		"online":      online,
 		"statusLabel": statusLabel,
 		"statusClass": statusClass,
 	}
@@ -107,32 +106,18 @@ func hhmm(v any) string {
 	}
 }
 
-func online(v any) bool {
-	var t *time.Time
-	switch x := v.(type) {
-	case *time.Time:
-		t = x
-	case time.Time:
-		t = &x
-	}
-	if t == nil || t.IsZero() {
-		return false
-	}
-	return time.Since(t.In(wib)) < 30*time.Second
-}
-
 func dt(v any) string {
 	switch t := v.(type) {
 	case *time.Time:
 		if t == nil || t.IsZero() {
 			return "—"
 		}
-		return t.In(wib).Format("02 Jan 2006 15:04")
+		return t.In(wib).Format("02 Jan 2006 15:04:05")
 	case time.Time:
 		if t.IsZero() {
 			return "—"
 		}
-		return t.In(wib).Format("02 Jan 2006 15:04")
+		return t.In(wib).Format("02 Jan 2006 15:04:05")
 	default:
 		return "—"
 	}
