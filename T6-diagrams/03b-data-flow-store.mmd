@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant SK as Server (Bun + Hono)
+    participant DB as Supabase PostgreSQL
+    participant DASH as Dashboard (Next.js)
+
+    SK->>DB: SELECT employee WHERE uid
+    alt UID tidak ditemukan
+        DB-->>SK: kosong
+        SK-->>SK: 404 → firmware E3
+    else UID ditemukan
+        SK->>DB: SELECT schedule (uid + tanggal)
+        DB-->>SK: baris jadwal
+        SK->>SK: attendance.ts: late = max(0, scan − 08:00)
+        SK->>DB: UPDATE schedule (status, check_in, late)
+        SK->>DB: INSERT scan_log (audit trail)
+    end
+    DB-->>DASH: Supabase Realtime (WebSocket)
+    DASH-->>DASH: status tim berubah real-time

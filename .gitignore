@@ -1,0 +1,64 @@
+# ── Rahasia & kredensial (JANGAN pernah di-commit) ──
+.env
+.env.*
+*.env
+*.env.local
+!.env.example
+URI_Supabase.txt
+auth ssh.txt
+*KREDENSIAL*
+docs/KREDENSIAL_*.md
+docs/evidence/
+docs/UJI-ESP32.md
+firmware/esp32-absensi/src/config.h
+debugging.md
+README Instructions.txt
+untuk projek password.txt
+*.pem
+*.key
+*.p12
+*.jks
+*.kdbx
+id_rsa*
+id_ed25519*
+credentials*.json
+
+# ── Build & cache ──
+*.exe
+sunnysmile-go_Embeded/dist/
+sunnysmile-go_Embeded/deploy/sunnysmile
+.pio/
+firmware/.pio/
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+
+# ── Hardware / KiCad lokal ──
+hardware/.history/
+*-backups/
+_autosave-*
+*.kicad_prl
+fp-info-cache
+*.bak
+*.bak-cache*
+*.pre-*
+*.mcp-full
+
+# ── Arsip materi kuliah & media besar (simpan lokal, bukan di repo) ──
+*.zip
+*.rar
+*.7z
+*.pptx
+*.ppt
+*.pdf
+sunnysmile-presentasi.html
+T6-export/
+PPT Teori/
+T6-SunSmile-DataFlow.html
+
+# ── Tooling lokal ──
+.frontend-slides/

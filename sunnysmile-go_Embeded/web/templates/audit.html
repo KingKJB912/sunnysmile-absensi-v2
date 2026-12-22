@@ -1,0 +1,31 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Audit log</p>
+    <h1>Aktivitas admin</h1>
+    <p class="lead">200 aksi terakhir: login, perubahan staf, absensi, jadwal, pengaturan, dan keamanan.</p>
+  </div>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Waktu</th><th>Admin</th><th>Aksi</th><th>Entitas</th><th>Detail</th><th>IP</th></tr></thead>
+      <tbody>
+      {{range .Logs}}
+        <tr>
+          <td class="num">{{dt .CreatedAt}}</td>
+          <td>{{.AdminName}}</td>
+          <td><span class="badge">{{.Action}}</span></td>
+          <td>{{.Entity}}{{if .EntityID}} <span class="meta num">#{{.EntityID}}</span>{{end}}</td>
+          <td class="note-cell">{{.Detail}}</td>
+          <td class="num">{{if .IP}}{{.IP}}{{else}}—{{end}}</td>
+        </tr>
+      {{else}}
+        <tr><td colspan="6" class="empty">Belum ada aktivitas.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}

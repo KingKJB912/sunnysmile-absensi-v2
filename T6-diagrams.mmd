@@ -1,0 +1,150 @@
+%% ============================================================================
+%% SunSmile T6 — System's Data Flow — Mermaid diagram sources
+%% CE631L Embedded System Design Lab | Pertemuan 8 | Sub-CPMK 6 (White Ch.6)
+%%
+%% Cara render:
+%%   npx -y @mermaid-js/mermaid-cli -i T6-diagrams.mmd -o out.svg -t neutral
+%%   (pisahkan tiap blok jika ingin file terpisah; blok dipisah komentar %% ----)
+%%
+%% Diagram dipakai di T6-SunSmile-DataFlow.html (di-render lalu di-embed SVG).
+%% ============================================================================
+
+
+%% ============================================================================
+%% DIAGRAM 1 — TASK MODEL (White Ch.6: Tasks / Main Loops)
+%% Peta task firmware: mana blocking, mana non-blocking.
+%% ============================================================================
+graph TB
+    subgraph LOOP["loop() — super-loop (White: main loop)"]
+        W["T1 net_wifi::loop()<br/>NON-BLOCKING — reconnect"]
+        N["T2 net_time::cekSinkron()<br/>NON-BLOCKING — cek NTP"]
+        B["T3 drv_switch_buzz::loop()<br/>NON-BLOCKING — debounce 50ms"]
+        S["T4 app_fsm::loop()<br/>state dispatch"]
+    end
+
+    subgraph BLOCK["Task yang masih BLOCKING (P1 — utang teknis)"]
+        C["net_wifi::connect(10000)<br/>blocking ≤10s (hanya di setup)"]
+        H["HTTPClient POST/GET<br/>blocking ≤2s (timeout)"]
+        P["delay(10)<br/>PCD_Init"]
+    end
+
+    subgraph PERIODIC["Task periodik internal"]
+        R["P1 drv_rfid::poll()<br/>rate-limit 200ms"]
+        D["P2 display redraw<br/>saat layarDirty"]
+    end
+
+    T4["T4 app_fsm"]:::core
+    S --> T4
+    T4 --> R
+    T4 --> D
+    T4 --> C
+    T4 --> H
+
+    classDef core fill:#0f2b2f,color:#fff,stroke:#0f2b2f
+    style LOOP fill:#f5f5f5,stroke:#333
+    style BLOCK fill:#fff3f3,stroke:#c0392b
+    style PERIODIC fill:#f0f8ff,stroke:#2c6fb0
+
+
+%% ============================================================================
+%% DIAGRAM 2 — STATE MACHINE (White Ch.6: State Machines, state-centric)
+%% FSM nyata dari firmware/src/app_fsm.h
+%% ============================================================================
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> SCAN: kartu terdeteksi (poll)
+    IDLE --> WRITE_HANDSHAKE: saklar = WRITE
+    IDLE --> ERROR_STATE: WRITE tanpa WiFi (E1)
+    SCAN --> UPLOAD: UID dibaca + WiFi & NTP OK
+    SCAN --> ERROR_STATE: WiFi gagal (E1) / NTP gagal (E4) / UID >4B (E5)
+    UPLOAD --> HASIL: POST /scan sukses
+    UPLOAD --> ERROR_STATE: server gagal (E2) / UID tak terdaftar (E3)
+    HASIL --> IDLE: setelah 3 detik
+    WRITE_HANDSHAKE --> WRITE_TULIS: handshake OK
+    WRITE_HANDSHAKE --> IDLE: saklar kembali ke READ (abort)
+    WRITE_HANDSHAKE --> ERROR_STATE: timeout 10 detik (E2)
+    WRITE_TULIS --> WRITE_HASIL: POST /employee sukses
+    WRITE_TULIS --> IDLE: saklar kembali ke READ (abort)
+    WRITE_TULIS --> ERROR_STATE: tulis gagal (E5/E2)
+    WRITE_HASIL --> IDLE: setelah 2 detik
+    ERROR_STATE --> IDLE: setelah 3 detik
+
+
+%% ============================================================================
+%% DIAGRAM 3 — END-TO-END DATA FLOW (sequence)
+%% Satu record: uid + arah + waktu + device_id dari kartu sampai dashboard.
+%% ============================================================================
+sequenceDiagram
+    autonumber
+    actor A as Asisten (kartu)
+    participant RF as MFRC522
+    participant FW as ESP32 app_fsm
+    participant SK as Server (Bun + Hono)
+    participant DB as Supabase PostgreSQL
+    participant DASH as Dashboard (Next.js)
+
+    A->>RF: tempel kartu MIFARE 1K
+    RF->>FW: UID 4 byte via SPI (poll 200ms)
+    FW->>FW: buff lastUid (String HEX) + lastUidBig (uint64)
+    FW->>FW: cek WiFi + NTP sinkron
+    FW->>SK: POST /scan {uid, arah:"masuk", waktu:ISO, device_id}
+    SK->>SK: routes/scan.ts validasi body
+    SK->>DB: SELECT employee WHERE uid
+    alt UID tidak ditemukan
+        DB-->>SK: kosong
+        SK-->>FW: 404 {error}
+        FW-->>A: OLED E3 + beep 2x + LED merah
+    else UID ditemukan
+        SK->>DB: SELECT schedule WHERE uid AND date = hari ini
+        DB-->>SK: baris jadwal
+        SK->>SK: attendance.ts: late = max(0, scan - 08:00)
+        SK->>DB: UPDATE schedule (status=hadir, check_in, late_minutes)
+        SK->>DB: INSERT scan_log (audit trail)
+        SK-->>FW: 200 {nama, status, terlambat_menit}
+        FW->>FW: parse JSON -> ScanResult struct
+        FW-->>A: OLED HADIR + nama + jam, beep 1x, LED hijau
+        DB-->>DASH: Supabase Realtime (WebSocket)
+        DASH-->>A: status tim berubah real-time
+    end
+
+
+%% ============================================================================
+%% DIAGRAM 4 — DATA BUFFER MAP (White Ch.6: shared data buffers)
+%% Bagaimana potongan data berpindah bentuk dari sensor ke database.
+%% ============================================================================
+flowchart LR
+    CARD["Kartu MIFARE<br/>UID 4 byte"] --> SPI["SPI RX buffer<br/>rfid.uid.uidByte[4]"]
+    SPI --> S1["lastUid: String HEX<br/>(display & debug)"]
+    SPI --> S2["lastUidBig: uint64<br/>8 byte (dikirim)"]
+    S2 --> J["JSON body<br/>~95 byte"]
+    J --> HTTP["TCP/WiFi TX<br/>175 byte frame @ 2.4GHz"]
+    HTTP --> REQ["HTTP request<br/>server buffer"]
+    REQ --> ROW1["employee row<br/>uid bigint PK"]
+    REQ --> ROW2["schedule row<br/>status, check_in, late"]
+    REQ --> ROW3["scan_log row<br/>audit trail"]
+    ROW2 --> VIEW["v_dashboard_monthly<br/>agregasi payroll"]
+    ROW3 --> DASH2["Dashboard query"]
+    ROW2 --> DASH2
+
+    style CARD fill:#0f2b2f,color:#fff,stroke:#0f2b2f
+    style ROW3 fill:#f0f8ff,stroke:#2c6fb0
+
+
+%% ============================================================================
+%% DIAGRAM 5 — BACKEND DATA FLOW (server-side)
+%% prosesScan() di backend/src/services/attendance.ts
+%% ============================================================================
+flowchart TB
+    POST["POST /scan<br/>{uid, arah, waktu, device_id}"] --> VAL{"Validasi<br/>uid & arah & waktu?"}
+    VAL -- "tidak" --> E400["400 Bad Request"]
+    VAL -- "ya" --> EMP{"SELECT employee<br/>WHERE uid"}
+    EMP -- "tidak ada" --> E404["404 'UID tidak terdaftar'<br/>-> firmware E3"]
+    EMP -- "ada" --> SCH{"SELECT schedule<br/>uid + sched_date"}
+    SCH -- "tidak ada" --> E404b["404 'tidak terjadwal'<br/>-> firmware E2"]
+    SCH -- "ada" --> CALC{"arah?"}
+    CALC -- "masuk" --> L["late = max(0, scan - 08:00)"]
+    CALC -- "pulang" --> EC["early = max(0, 17:00 - scan)"]
+    L --> UPD["UPDATE schedule<br/>status=hadir + check_in + late"]
+    EC --> UPD
+    UPD --> LOG["INSERT scan_log<br/>(audit trail)"]
+    LOG --> RESP["200 {nama, status,<br/>terlambat_menit, pulang_cepat_menit}"]

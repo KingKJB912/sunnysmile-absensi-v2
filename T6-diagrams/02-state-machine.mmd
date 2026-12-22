@@ -1,0 +1,19 @@
+stateDiagram-v2
+    direction LR
+    [*] --> IDLE
+    IDLE --> SCAN: kartu terdeteksi (poll)
+    IDLE --> WRITE_HANDSHAKE: saklar = WRITE
+    IDLE --> ERROR_STATE: WRITE tanpa WiFi (E1)
+    SCAN --> UPLOAD: UID dibaca + WiFi & NTP OK
+    SCAN --> ERROR_STATE: WiFi gagal (E1) / NTP gagal (E4) / UID >4B (E5)
+    UPLOAD --> HASIL: POST /scan sukses
+    UPLOAD --> ERROR_STATE: server gagal (E2) / UID tak terdaftar (E3)
+    HASIL --> IDLE: setelah 3 detik
+    WRITE_HANDSHAKE --> WRITE_TULIS: handshake OK
+    WRITE_HANDSHAKE --> IDLE: saklar kembali ke READ (abort)
+    WRITE_HANDSHAKE --> ERROR_STATE: timeout 10 detik (E2)
+    WRITE_TULIS --> WRITE_HASIL: POST /employee sukses
+    WRITE_TULIS --> IDLE: saklar kembali ke READ (abort)
+    WRITE_TULIS --> ERROR_STATE: tulis gagal (E5/E2)
+    WRITE_HASIL --> IDLE: setelah 2 detik
+    ERROR_STATE --> IDLE: setelah 3 detik

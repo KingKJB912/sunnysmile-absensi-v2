@@ -1,0 +1,27 @@
+[Unit]
+Description=SunnySmile Absensi (Go)
+Documentation=https://github.com/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sunnysmile
+Group=sunnysmile
+WorkingDirectory=/opt/sunnysmile
+EnvironmentFile=/etc/sunnysmile/env
+ExecStart=/opt/sunnysmile/sunnysmile
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+MemoryMax=96M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/sunnysmile
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

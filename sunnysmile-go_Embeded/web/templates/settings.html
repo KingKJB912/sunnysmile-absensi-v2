@@ -1,0 +1,74 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Pengaturan klinik</p>
+    <h1>Profil &amp; jam kerja</h1>
+    <p class="lead">Profil dipakai di halaman rekap. Jam kerja dipakai server untuk menilai telat, pulang cepat, dan anti double-tap.</p>
+  </div>
+</div>
+
+<section class="card narrow">
+  <form method="post" action="/admin/settings" class="stack">
+    <div class="field">
+      <label for="clinic_name">Nama klinik</label>
+      <input class="input" id="clinic_name" name="clinic_name" required minlength="2" value="{{.Settings.ClinicName}}">
+    </div>
+    <div class="grid-2 tight">
+      <div class="field">
+        <label for="address">Alamat</label>
+        <input class="input" id="address" name="address" value="{{.Settings.Address}}" placeholder="Alamat klinik">
+      </div>
+      <div class="field">
+        <label for="phone">Telepon</label>
+        <input class="input" id="phone" name="phone" value="{{.Settings.Phone}}" placeholder="021-xxxx">
+      </div>
+    </div>
+    <div class="field">
+      <label for="report_signature">Nama penanda tangan rekap</label>
+      <input class="input" id="report_signature" name="report_signature" value="{{.Settings.ReportSignature}}" placeholder="dr. Santoso">
+    </div>
+
+    <div class="panel-head" style="margin-top:8px"><h2>Tampilan publik</h2><span class="meta">landing page</span></div>
+    <div class="field">
+      <label for="public_welcome">Sapaan</label>
+      <input class="input" id="public_welcome" name="public_welcome" maxlength="120" value="{{.Settings.PublicWelcome}}" placeholder="Selamat datang di SunnySmile">
+    </div>
+    <div class="field">
+      <label for="public_tagline">Tagline</label>
+      <input class="input" id="public_tagline" name="public_tagline" maxlength="120" value="{{.Settings.PublicTagline}}" placeholder="Klinik Gigi & Perawatan Mulut">
+    </div>
+    <label class="checkbox-row">
+      <input type="checkbox" id="public_show_name" name="public_show_name" value="1" {{if .Settings.PublicShowName}}checked{{end}}>
+      <span>Tampilkan nama &amp; jabatan petugas setelah tap</span>
+    </label>
+    <div class="field">
+      <label for="public_note">Catatan privasi / footer</label>
+      <textarea class="input" id="public_note" name="public_note" rows="2" maxlength="240">{{.Settings.PublicNote}}</textarea>
+    </div>
+
+    <div class="panel-head" style="margin-top:8px"><h2>Jam kerja</h2><span class="meta">server</span></div>
+    <div class="grid-2 tight">
+      <div class="field">
+        <label for="jam_masuk">Jam masuk</label>
+        <input class="input" id="jam_masuk" name="jam_masuk" type="time" required value="{{.Settings.JamMasuk}}">
+      </div>
+      <div class="field">
+        <label for="toleransi">Toleransi terlambat (menit)</label>
+        <input class="input" id="toleransi" name="toleransi" type="number" min="0" max="240" required value="{{.Settings.ToleransiMenit}}">
+      </div>
+      <div class="field">
+        <label for="jam_pulang">Jam pulang</label>
+        <input class="input" id="jam_pulang" name="jam_pulang" type="time" required value="{{.Settings.JamPulang}}">
+      </div>
+      <div class="field">
+        <label for="cooldown">Cooldown double-tap (detik)</label>
+        <input class="input" id="cooldown" name="cooldown" type="number" min="10" max="600" required value="{{.Settings.CooldownSeconds}}">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Simpan pengaturan</button>
+    </div>
+    <p class="hint">Jadwal per tanggal (menu Jadwal Kerja) menang atas jam default ini. Timezone tetap Asia/Jakarta.</p>
+  </form>
+</section>
+{{end}}

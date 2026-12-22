@@ -1,0 +1,25 @@
+# Build / runtime
+.env
+.env.*
+!.env.example
+*.log
+*.exe
+sunnysmile
+dist/
+
+# Kredensial
+URI_Supabase.txt
+deploy/env
+deploy/sunnysmile
+docs/KREDENSIAL_ADMIN.md
+docs/evidence/
+docs/UJI-ESP32.md
+*KREDENSIAL*
+*.pem
+*.key
+*.p12
+*.jks
+*.kdbx
+id_rsa*
+id_ed25519*
+credentials*.json

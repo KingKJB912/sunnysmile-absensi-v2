@@ -1,0 +1,98 @@
+{{define "landing"}}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.ClinicName}} · Absensi</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="landing{{if .Kiosk}} kiosk{{end}}">
+<div class="landing-glow" aria-hidden="true"></div>
+
+<header class="landing-top">
+  <a class="landing-brand" href="/">
+    <img class="brand-logo" src="/static/logo.svg" alt="">
+    <span><strong>{{.ClinicName}}</strong><small>Absensi RFID</small></span>
+  </a>
+  <div class="landing-top-actions">
+    <span id="live-clock">{{.Now.Format "15:04"}}</span>
+    <a href="{{if .AdminLoggedIn}}/admin{{else}}/login{{end}}">{{if .AdminLoggedIn}}Dashboard{{else}}Admin{{end}}</a>
+  </div>
+</header>
+
+<main class="landing-main">
+  <section class="landing-hero">
+    <div>
+      <p class="eyebrow">Selamat datang</p>
+      <h1>{{.Welcome}}</h1>
+      <p class="landing-tagline">{{.Tagline}}</p>
+    </div>
+    <div class="hero-clock">
+      <span id="clock-big">{{.Now.Format "15:04"}}</span>
+      <span id="date-big">{{.Now.Format "02 Jan 2006"}}</span>
+    </div>
+  </section>
+
+  <div class="landing-grid">
+    <section class="landing-card device-card" id="device-card">
+      <div class="landing-kicker">
+        <span id="device-dot" class="status-dot {{if .Online}}on{{else}}off{{end}}"></span>
+        <span id="device-state">{{if .Online}}Alat aktif{{else}}Belum terhubung{{end}}</span>
+      </div>
+      <div class="rfid-visual" aria-hidden="true">
+        <span class="rfid-card"></span>
+        <span class="rfid-wave wave1"></span>
+        <span class="rfid-wave wave2"></span>
+        <span class="rfid-wave wave3"></span>
+      </div>
+      <h2 id="device-title">{{if .Online}}Silakan tempel kartu{{else}}Alat belum terhubung{{end}}</h2>
+      <p id="device-hint" class="landing-muted">
+        {{if .Device}}{{.Device.Name}} · {{if .Device.Location}}{{.Device.Location}}{{else}}Pintu masuk{{end}}{{else}}Pastikan alat menyala dan WiFi tersambung.{{end}}
+      </p>
+      <div class="device-meta">
+        <span id="device-last">{{if .Device}}{{dt .Device.LastSeen}}{{end}}</span>
+        <span id="device-mode">{{if .Device}}Mode {{.Device.Mode}}{{end}}</span>
+      </div>
+      <div class="landing-actions" id="pulang-actions" hidden>
+        <button class="landing-action" id="btn-pulang" type="button">Set Pulang</button>
+        <button class="landing-action ghost" id="btn-masuk" type="button" hidden>Batalkan Pulang</button>
+      </div>
+      <p class="landing-muted landing-action-note">Tombol pulang hanya untuk arah absensi; mode ENROLL tetap di admin.</p>
+    </section>
+
+    <section class="landing-card clinic-card">
+      <div class="landing-kicker">Jam kerja</div>
+      <h2 id="clinic-state">{{if .Open}}Klinik buka{{else}}Klinik tutup{{end}}</h2>
+      <p class="landing-countdown" id="clinic-countdown">—</p>
+      <div class="clinic-hours" id="clinic-hours">{{.JamMasuk}} – {{.JamPulang}} WIB</div>
+      <div class="progress" aria-hidden="true"><span id="work-progress"></span></div>
+      <p class="landing-muted" id="clinic-note">{{if .Open}}Tap tetap tercatat selama jam kerja.{{else}}Tap di luar jam tetap dicatat oleh server.{{end}}</p>
+    </section>
+
+    <section class="landing-card stats-card">
+      <div class="landing-kicker">Hari ini</div>
+      <div class="big-number" id="today-taps">{{.TodayTaps}}</div>
+      <p class="landing-muted">absensi tercatat</p>
+      <div class="last-tap" id="last-tap">
+        {{if .LastTap}}
+          {{if $.ShowName}}<strong>{{.LastTap.Name}}</strong>{{if .LastTap.Position}} · {{.LastTap.Position}}{{end}}{{else}}<strong>Tap terakhir</strong>{{end}}
+          <span>{{.LastTap.At.Format "15:04"}}</span>
+        {{else}}
+          <span>Belum ada tap hari ini.</span>
+        {{end}}
+      </div>
+    </section>
+  </div>
+
+  <div id="tap-toast" class="tap-toast" hidden></div>
+</main>
+
+<footer class="landing-foot">
+  <span>{{.Note}}</span>
+  {{if not .Kiosk}}<a href="/login">Admin</a>{{end}}
+</footer>
+
+<script src="/static/landing.js" defer></script>
+</body>
+</html>{{end}}

@@ -1,0 +1,8 @@
+flowchart LR
+    POST["POST /scan<br/>{uid, arah, waktu, device_id}"] --> VAL{"Validasi<br/>uid & arah & waktu?"}
+    VAL -- "tidak" --> E400["400 Bad Request"]
+    VAL -- "ya" --> EMP{"SELECT employee<br/>WHERE uid"}
+    EMP -- "tidak ada" --> E404["404 'UID tidak terdaftar'<br/>→ firmware E3"]
+    EMP -- "ada" --> SCH{"SELECT schedule<br/>uid + sched_date"}
+    SCH -- "tidak ada" --> E404b["404 'tidak terjadwal'<br/>→ firmware E2"]
+    SCH -- "ada" --> OUT{"lanjut → hitung & catat"}

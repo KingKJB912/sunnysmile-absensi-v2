@@ -1,0 +1,107 @@
+{{define "content"}}
+<span id="dashboard-live" hidden></span>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Dashboard admin · {{.TodayLabel}}</p>
+    <h1>Status klinik hari ini</h1>
+    <p class="lead">Kehadiran dari tap RFID, status manual, dan kartu yang menunggu didaftarkan.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="/admin/staff#pending">Kartu pending ({{.PendingCount}})</a>
+    <a class="btn btn-primary" href="/admin/report">Rekap bulanan</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="card kpi"><span class="kpi-label">Hadir</span><span class="kpi-value num">{{.Hadir}}</span><span class="kpi-sub">dari {{.TotalStaff}} staf aktif</span></div>
+  <div class="card kpi"><span class="kpi-label">Sakit</span><span class="kpi-value num">{{.Sakit}}</span><span class="kpi-sub">input manual admin</span></div>
+  <div class="card kpi"><span class="kpi-label">Izin</span><span class="kpi-value num">{{.Izin}}</span><span class="kpi-sub">input manual admin</span></div>
+  <div class="card kpi"><span class="kpi-label">Cuti</span><span class="kpi-value num">{{.Cuti}}</span><span class="kpi-sub">input manual admin</span></div>
+  <div class="card kpi"><span class="kpi-label">Belum absen</span><span class="kpi-value num">{{.Belum}}</span><span class="kpi-sub">hari ini</span></div>
+</div>
+
+<section class="card">
+  <div class="panel-head"><h2>Mode alat</h2><span class="meta">sinkron ±1 detik</span></div>
+  <div class="log-list">
+  {{range .Devices}}
+    <div class="log-row">
+      <div>
+        <strong>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}</strong>
+        <div class="meta">{{.ID}}{{if .Location}} · {{.Location}}{{end}} · {{if online .LastSeen}}online{{else}}offline{{end}}</div>
+      </div>
+      <div class="actions">
+        <span class="badge {{if eq .Mode "enroll"}}sakit{{else}}hadir{{end}}">{{.Mode}}</span>
+        <form method="post" action="/admin/mode" class="inline">
+          <input type="hidden" name="device_id" value="{{.ID}}">
+          <input type="hidden" name="mode" value="{{if eq .Mode "enroll"}}absen{{else}}enroll{{end}}">
+          <button class="btn btn-sm" type="submit">Set {{if eq .Mode "enroll"}}ABSEN{{else}}ENROLL{{end}}</button>
+        </form>
+      </div>
+    </div>
+  {{else}}
+    <p class="empty">Belum ada device.</p>
+  {{end}}
+  </div>
+  <div class="panel-note">Tombol ini mengganti mode di server; firmware polling setiap 1 detik sehingga LCD ikut berubah.</div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="panel-head"><h2>Tim hari ini</h2><span class="meta">{{.TodayLabel}}</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Telat / Cepat</th></tr></thead>
+        <tbody>
+        {{range .Overview}}
+          <tr>
+            <td><strong>{{.Name}}</strong><div class="meta num">{{.UID}}</div></td>
+            <td><span class="badge {{statusClass .Status}}">{{statusLabel .Status}}</span></td>
+            <td class="num">{{hhmm .CheckIn}}</td>
+            <td class="num">{{hhmm .CheckOut}}</td>
+            <td class="num">{{if .LateMinutes}}{{.LateMinutes}} m{{else}}—{{end}} / {{if .EarlyMinutes}}{{.EarlyMinutes}} m{{else}}—{{end}}</td>
+          </tr>
+        {{else}}
+          <tr><td colspan="5" class="empty">Belum ada staf aktif.</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="panel-head"><h2>Tap terakhir</h2><span class="meta">hari ini</span></div>
+    <div class="log-list">
+    {{range .Recent}}
+      <div class="log-row">
+        <div>
+          <strong>{{.StaffName}}</strong>
+          <div class="meta">Masuk {{hhmm .CheckIn}}{{if .CheckOut}} · Pulang {{hhmm .CheckOut}}{{end}}</div>
+        </div>
+        <span class="badge {{statusClass .Status}}">{{statusLabel .Status}}</span>
+      </div>
+    {{else}}
+      <p class="empty">Belum ada tap hari ini.</p>
+    {{end}}
+    </div>
+    <div class="panel-note">
+      Jam kerja: masuk {{.Settings.JamMasuk}} (toleransi {{.Settings.ToleransiMenit}} menit), pulang {{.Settings.JamPulang}}, cooldown {{.Settings.CooldownSeconds}} detik.
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="panel-head"><h2>Kartu menunggu didaftarkan</h2><span class="meta">{{.PendingCount}} kartu</span></div>
+  {{if .Pending}}
+    <div class="log-list">
+    {{range .Pending}}
+      <div class="log-row">
+        <div><strong class="num">{{.UID}}</strong><div class="meta">{{.Device}} · {{hhmm .At}}</div></div>
+        <a class="btn btn-sm" href="/admin/staff?uid={{.UID}}#form">Isi ke form</a>
+      </div>
+    {{end}}
+    </div>
+  {{else}}
+    <p class="empty">Belum ada kartu. Tekan tombol mode di alat sampai LCD <span class="num">Mode: ENROLL</span>, lalu tap kartu.</p>
+  {{end}}
+</section>
+{{end}}

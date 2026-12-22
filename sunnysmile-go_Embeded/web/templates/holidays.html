@@ -1,0 +1,57 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Hari libur</p>
+    <h1>Tahun {{.Year}}</h1>
+    <p class="lead">Tanggal di sini tidak dihitung sebagai hari kerja pada rekap ALPHA.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-sm" href="/admin/holidays?year={{.PrevYear}}">← {{.PrevYear}}</a>
+    <a class="btn btn-sm" href="/admin/holidays?year={{.NextYear}}">{{.NextYear}} →</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="panel-head"><h2>Daftar hari libur</h2><span class="meta">{{len .Holidays}} tanggal</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tanggal</th><th>Nama</th><th></th></tr></thead>
+        <tbody>
+        {{range .Holidays}}
+          <tr>
+            <td class="num">{{.Date.Format "02 Jan 2006"}}</td>
+            <td><strong>{{.Name}}</strong></td>
+            <td>
+              <form method="post" action="/admin/holidays/delete" data-confirm="Hapus hari libur {{.Name}}?">
+                <input type="hidden" name="date" value="{{.Date.Format "2006-01-02"}}">
+                <button class="btn btn-sm btn-danger" type="submit">Hapus</button>
+              </form>
+            </td>
+          </tr>
+        {{else}}
+          <tr><td colspan="3" class="empty">Belum ada hari libur tahun ini.</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="form">
+    <div class="panel-head"><h2>Tambah hari libur</h2><span class="meta">tanggal unik</span></div>
+    <form method="post" action="/admin/holidays/save" class="stack">
+      <div class="field">
+        <label for="date">Tanggal</label>
+        <input class="input" id="date" name="date" type="date" required>
+      </div>
+      <div class="field">
+        <label for="name">Nama</label>
+        <input class="input" id="name" name="name" required minlength="2" placeholder="Contoh: Hari Raya">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Simpan</button>
+      </div>
+    </form>
+  </section>
+</div>
+{{end}}

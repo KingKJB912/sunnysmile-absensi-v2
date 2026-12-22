@@ -1,0 +1,59 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Status sistem</p>
+    <h1>Kesehatan aplikasi</h1>
+    <p class="lead">Ringkasan koneksi database, runtime, migrasi, dan perangkat.</p>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="card kpi"><span class="kpi-label">Database</span><span class="kpi-value">{{if .DBOK}}OK{{else}}Error{{end}}</span><span class="kpi-sub">{{.DBLatency}}</span></div>
+  <div class="card kpi"><span class="kpi-label">Uptime</span><span class="kpi-value">{{.Uptime}}</span><span class="kpi-sub">sejak start</span></div>
+  <div class="card kpi"><span class="kpi-label">Device online</span><span class="kpi-value">{{.OnlineDevices}}</span><span class="kpi-sub">dari {{len .Devices}} device</span></div>
+  <div class="card kpi"><span class="kpi-label">Kartu pending</span><span class="kpi-value">{{.PendingCards}}</span><span class="kpi-sub">mode register</span></div>
+  <div class="card kpi"><span class="kpi-label">Sesi TTL</span><span class="kpi-value">{{.SessionTTL}}</span><span class="kpi-sub">cookie admin</span></div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="panel-head"><h2>Runtime</h2><span class="meta">Go</span></div>
+    <div class="detail-list">
+      <div><span>Go</span><strong>{{.GoVersion}}</strong></div>
+      <div><span>OS / arch</span><strong>{{.OS}}</strong></div>
+      <div><span>Database host</span><strong>{{.DBLabel}}</strong></div>
+      <div><span>Latency ping</span><strong>{{.DBLatency}}</strong></div>
+    </div>
+    {{if .DBError}}<div class="flash err" style="margin-top:14px">{{.DBError}}</div>{{end}}
+  </section>
+
+  <section class="card">
+    <div class="panel-head"><h2>Migrasi</h2><span class="meta">{{len .Migrations}} file</span></div>
+    <div class="log-list">
+      {{range .Migrations}}<div class="log-row"><span class="num">{{.}}</span><span class="badge hadir">applied</span></div>{{else}}<p class="empty">Belum ada migrasi.</p>{{end}}
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="panel-head"><h2>Perangkat</h2><span class="meta">{{.OnlineDevices}} online</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device</th><th>Lokasi</th><th>Status</th><th>Mode</th><th>Terakhir</th></tr></thead>
+      <tbody>
+      {{range .Devices}}
+        <tr>
+          <td><strong>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}</strong><div class="meta num">{{.ID}}</div></td>
+          <td>{{if .Location}}{{.Location}}{{else}}—{{end}}</td>
+          <td>{{if online .LastSeen}}<span class="badge hadir">Online</span>{{else}}<span class="badge belum">Offline</span>{{end}}</td>
+          <td><span class="badge">{{.Mode}}</span></td>
+          <td class="num">{{dt .LastSeen}}</td>
+        </tr>
+      {{else}}
+        <tr><td colspan="5" class="empty">Belum ada device.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}

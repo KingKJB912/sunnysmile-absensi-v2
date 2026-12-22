@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "sunnysmile_lib")(type "KiCad")(uri "D:/Sunnysmile_Embeded_Project/hardware/sunnysmile_lib.kicad_sym")(options "")(descr ""))
+)

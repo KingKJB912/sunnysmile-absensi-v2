@@ -1,0 +1,150 @@
+{{define "pending"}}
+<section class="card" id="pending">
+  <div class="panel-head"><h2>Kartu menunggu didaftarkan</h2><span class="meta">{{len .Pending}} kartu · tap di mode ENROLL</span></div>
+  <div class="log-list" id="pending-list">
+  {{range .Pending}}
+    <div class="log-row">
+      <div><strong class="num">{{.UID}}</strong><div class="meta">{{.Device}} · {{hhmm .At}}</div></div>
+      <div class="actions">
+        <button class="btn btn-sm" type="button" data-fill-uid="{{.UID}}">Isi ke form</button>
+        <form method="post" action="/admin/staff/pending/dismiss" data-confirm="Buang kartu pending {{.UID}}?">
+          <input type="hidden" name="uid" value="{{.UID}}">
+          <button class="btn btn-sm btn-danger" type="submit">Buang</button>
+        </form>
+      </div>
+    </div>
+  {{else}}
+    <p class="empty">Belum ada kartu. Tekan tombol mode di alat sampai LCD <span class="num">Mode: ENROLL</span>, lalu tap kartu.</p>
+  {{end}}
+  </div>
+</section>
+{{end}}
+
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Manajemen staf &amp; kartu</p>
+    <h1>Karyawan &amp; RFID</h1>
+    <p class="lead">Tap kartu di mode ENROLL untuk mengisi UID otomatis. Klik nama staf untuk detail dan ganti kartu. Hapus staf bersifat permanen.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="/admin/devices">Mode alat</a>
+    <a class="btn btn-primary" href="/admin/staff#form">Tambah staf</a>
+  </div>
+</div>
+
+<div data-live-src="/admin/staff?frag=pending" data-live-every="5000">{{template "pending" .}}</div>
+
+<div class="grid-2">
+  <section class="card" id="form">
+    <div class="panel-head"><h2>{{if .Edit}}Edit staf{{else}}Tambah staf{{end}}</h2><span class="meta">{{.Total}} staf</span></div>
+    <form method="post" action="/admin/staff/save" class="stack">
+      {{if .Edit}}<input type="hidden" name="id" value="{{.Edit.ID}}">{{end}}
+      <div class="field">
+        <label for="nama">Nama lengkap</label>
+        <input class="input" id="nama" name="name" required minlength="2" value="{{if .Edit}}{{.Edit.Name}}{{end}}" placeholder="Contoh: Fajar Nugroho">
+      </div>
+      <div class="grid-2 tight">
+        <div class="field">
+          <label for="employee_code">NIP / kode karyawan</label>
+          <input class="input num" id="employee_code" name="employee_code" maxlength="32"
+                 value="{{if .Edit}}{{.Edit.EmployeeCode}}{{end}}" placeholder="Opsional">
+        </div>
+        <div class="field">
+          <label for="position">Jabatan</label>
+          <input class="input" id="position" name="position" list="positions" maxlength="80"
+                 value="{{if .Edit}}{{.Edit.Position}}{{end}}" placeholder="Dokter Gigi / Perawat Gigi">
+        </div>
+      </div>
+      <div class="field">
+        <label for="uid">UID kartu RFID (unik)</label>
+        <input class="input num" id="uid" name="uid" data-uid required minlength="4" maxlength="32" value="{{if .Edit}}{{.Edit.UID}}{{else}}{{.UIDPrefill}}{{end}}" placeholder="A1B2C3D4" style="text-transform:uppercase">
+        <span class="hint" id="uid-hint">Tap kartu di mode ENROLL untuk mengisi otomatis.</span>
+      </div>
+      <div class="field">
+        <label for="phone">No. HP</label>
+        <input class="input" id="phone" name="phone" value="{{if .Edit}}{{.Edit.Phone}}{{end}}" placeholder="08xx-xxxx-xxxx">
+      </div>
+      <div class="grid-2 tight">
+        <div class="field">
+          <label for="join_date">Tanggal bergabung</label>
+          <input class="input" id="join_date" name="join_date" type="date" value="{{if .Edit}}{{.Edit.JoinDate.Format "2006-01-02"}}{{else}}{{.Today}}{{end}}">
+        </div>
+        <div class="field">
+          <label for="active">Status</label>
+          <select class="input" id="active" name="active">
+            {{if .Edit}}
+              <option value="1" {{if .Edit.Active}}selected{{end}}>Aktif</option>
+              <option value="0" {{if not .Edit.Active}}selected{{end}}>Nonaktif</option>
+            {{else}}
+              <option value="1" selected>Aktif</option>
+              <option value="0">Nonaktif</option>
+            {{end}}
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{{if .Edit}}Simpan perubahan{{else}}Tambah staf{{end}}</button>
+        {{if .Edit}}<a class="btn" href="/admin/staff">Batal</a>{{end}}
+      </div>
+    </form>
+    <datalist id="positions">
+      <option value="Dokter Gigi">
+      <option value="Dokter Gigi Spesialis">
+      <option value="Perawat Gigi">
+      <option value="Asisten Dental">
+      <option value="Terapis Gigi">
+      <option value="Admin">
+      <option value="HRD">
+    </datalist>
+  </section>
+
+  <section class="card">
+    <div class="panel-head"><h2>Daftar staf</h2><span class="meta">{{.Total}} orang</span></div>
+    <form method="get" action="/admin/staff" class="filter-bar">
+      <input class="input" type="search" name="q" value="{{.Q}}" placeholder="Cari nama atau UID">
+      <select class="input" name="status">
+        <option value="active" {{if eq .Status "active"}}selected{{end}}>Aktif</option>
+        <option value="inactive" {{if eq .Status "inactive"}}selected{{end}}>Nonaktif</option>
+        <option value="all" {{if eq .Status "all"}}selected{{end}}>Semua</option>
+      </select>
+      <button class="btn" type="submit">Filter</button>
+    </form>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nama</th><th>UID</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>
+        {{range .Staff}}
+          <tr>
+            <td><a href="/admin/staff/{{.ID}}"><strong>{{.Name}}</strong></a>
+              {{if .Position}}<div class="meta">{{.Position}}</div>{{end}}
+              <div class="meta">{{.Phone}}{{if .Phone}} · {{end}}sejak {{.JoinDate.Format "02 Jan 2006"}}</div></td>
+            <td class="num">{{.UID}}</td>
+            <td>{{if .Active}}<span class="badge hadir">Aktif</span>{{else}}<span class="badge libur">Nonaktif</span>{{end}}</td>
+            <td class="actions">
+              <a class="btn btn-sm" href="/admin/staff/{{.ID}}">Detail</a>
+              <a class="btn btn-sm" href="/admin/staff?edit={{.ID}}#form">Edit</a>
+              <form method="post" action="/admin/staff/delete" data-confirm="Hapus permanen {{.Name}}? Riwayat absensi &amp; jadwal ikut terhapus dan tidak bisa dikembalikan.">
+                <input type="hidden" name="id" value="{{.ID}}">
+                <input class="input" name="confirm" placeholder="Ketik {{.UID}}" size="10" required
+                       title="Ketik UID kartu untuk konfirmasi hapus permanen">
+                <button class="btn btn-sm btn-danger" type="submit">Hapus</button>
+              </form>
+            </td>
+          </tr>
+        {{else}}
+          <tr><td colspan="4" class="empty">Tidak ada staf sesuai filter.</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{if gt .TotalPages 1}}
+    <div class="pagination">
+      {{if gt .Page 1}}<a class="btn btn-sm" href="/admin/staff?q={{.Q}}&status={{.Status}}&page={{.PrevPage}}">Sebelumnya</a>{{end}}
+      <span class="meta">Halaman {{.Page}} / {{.TotalPages}}</span>
+      {{if lt .Page .TotalPages}}<a class="btn btn-sm" href="/admin/staff?q={{.Q}}&status={{.Status}}&page={{.NextPage}}">Berikutnya</a>{{end}}
+    </div>
+    {{end}}
+  </section>
+</div>
+{{end}}

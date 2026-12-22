@@ -1,0 +1,38 @@
+{{define "login"}}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk · SunnySmile</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="login-body">
+<main class="login-wrap">
+  <div class="card login-card">
+    <div class="brand brand-lg"><img class="brand-logo" src="/static/logo.svg" alt=""> SunnySmile</div>
+    <p class="eyebrow">Portal Absensi RFID</p>
+    <h1>Masuk ke akun admin</h1>
+    <p class="lead">Kelola staf, pantau kehadiran hari ini, dan unduh rekap bulanan.</p>
+
+    {{if .Err}}<div class="flash err">{{.Err}}</div>{{end}}
+
+    <form method="post" action="/login" class="stack">
+      <div class="field">
+        <label for="username">Username</label>
+        <input class="input" id="username" name="username" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pass-wrap">
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="pass-toggle" type="button" id="toggle-pass">Lihat</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Masuk</button>
+    </form>
+  </div>
+</main>
+<script src="/static/app.js" defer></script>
+</body>
+</html>{{end}}

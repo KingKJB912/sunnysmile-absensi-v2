@@ -1,0 +1,16 @@
+sequenceDiagram
+    autonumber
+    actor A as Asisten (kartu)
+    participant RF as MFRC522
+    participant FW as ESP32 app_fsm
+    participant SK as Server (Bun + Hono)
+
+    A->>RF: tempel kartu MIFARE 1K
+    RF->>FW: UID 4 byte via SPI (poll 200ms)
+    FW->>FW: lastUid (HEX) + lastUidBig (uint64)
+    FW->>FW: cek WiFi + NTP sinkron
+    FW->>SK: POST /scan {uid, arah, waktu, device_id}
+    SK->>SK: routes/scan.ts validasi body
+    SK-->>FW: 200 {nama, status} / 4xx
+    FW->>FW: parse JSON → ScanResult
+    FW-->>A: OLED hasil + beep + LED

@@ -1,0 +1,7 @@
+flowchart LR
+    IN{"arah?"} -- "masuk" --> L["late = max(0, scan − 08:00)"]
+    IN -- "pulang" --> EC["early = max(0, 17:00 − scan)"]
+    L --> UPD["UPDATE schedule<br/>status=hadir + check_in + late"]
+    EC --> UPD
+    UPD --> LOG["INSERT scan_log<br/>(audit trail)"]
+    LOG --> RESP["200 {nama, status,<br/>terlambat_menit, pulang_cepat_menit}"]

@@ -1,0 +1,93 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Jadwal kerja</p>
+    <h1>{{.WeekLabel}}</h1>
+    <p class="lead">Jadwal per tanggal dipakai untuk menilai telat/pulang cepat dan menghitung ALPHA di rekap.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-sm" href="/admin/schedule?week={{.PrevWeek}}">← Minggu lalu</a>
+    <a class="btn btn-sm" href="/admin/schedule">Minggu ini</a>
+    <a class="btn btn-sm" href="/admin/schedule?week={{.NextWeek}}">Minggu depan →</a>
+  </div>
+</div>
+
+{{if .Holidays}}
+<section class="note">
+  <strong>Hari libur minggu ini:</strong>
+  {{range .Holidays}}<span class="badge cuti">{{.Date.Format "02 Jan"}} {{.Name}}</span> {{end}}
+</section>
+{{end}}
+
+<section class="card">
+  <div class="panel-head"><h2>Jadwal {{.WeekLabel}}</h2><span class="meta">{{len .Schedules}} baris</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tanggal</th><th>Staf</th><th>Jenis</th><th>Jam</th><th>Catatan</th><th></th></tr></thead>
+      <tbody>
+      {{range .Schedules}}
+        <tr>
+          <td class="num">{{.WorkDate.Format "02 Jan 2006"}}</td>
+          <td><strong>{{.StaffName}}</strong><div class="meta num">{{.UID}}</div></td>
+          <td><span class="badge {{if eq .Kind "kerja"}}hadir{{else}}libur{{end}}">{{.Kind}}</span></td>
+          <td class="num">{{if eq .Kind "kerja"}}{{.StartTime}}–{{.EndTime}}{{else}}—{{end}}</td>
+          <td class="note-cell">{{if .Note}}{{.Note}}{{else}}—{{end}}</td>
+          <td>
+            <form method="post" action="/admin/schedule/delete" data-confirm="Hapus jadwal ini?">
+              <input type="hidden" name="staff_id" value="{{.StaffID}}">
+              <input type="hidden" name="date" value="{{.WorkDate.Format "2006-01-02"}}">
+              <button class="btn btn-sm btn-danger" type="submit">Hapus</button>
+            </form>
+          </td>
+        </tr>
+      {{else}}
+        <tr><td colspan="6" class="empty">Belum ada jadwal minggu ini.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="form">
+  <div class="panel-head"><h2>Tambah / ubah jadwal</h2><span class="meta">satu staf per tanggal</span></div>
+  <form method="post" action="/admin/schedule/save" class="stack">
+    <div class="grid-2 tight">
+      <div class="field">
+        <label for="staff_id">Staf</label>
+        <select class="input" id="staff_id" name="staff_id" required>
+          <option value="">— pilih staf —</option>
+          {{range .Staff}}<option value="{{.ID}}">{{.Name}} · {{.UID}}</option>{{end}}
+        </select>
+      </div>
+      <div class="field">
+        <label for="date">Tanggal</label>
+        <input class="input" id="date" name="date" type="date" required value="{{.WeekStart}}">
+      </div>
+      <div class="field">
+        <label for="start_time">Jam mulai</label>
+        <input class="input" id="start_time" name="start_time" type="time" required value="07:30">
+      </div>
+      <div class="field">
+        <label for="end_time">Jam selesai</label>
+        <input class="input" id="end_time" name="end_time" type="time" required value="17:00">
+      </div>
+    </div>
+    <div class="grid-2 tight">
+      <div class="field">
+        <label for="kind">Jenis</label>
+        <select class="input" id="kind" name="kind">
+          <option value="kerja">Kerja</option>
+          <option value="libur">Libur</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="note">Catatan</label>
+        <input class="input" id="note" name="note" maxlength="200" placeholder="Contoh: shift pagi">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Simpan jadwal</button>
+    </div>
+  </form>
+</section>
+{{end}}

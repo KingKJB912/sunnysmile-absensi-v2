@@ -1,0 +1,66 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Detail staf</p>
+    <h1>{{.StaffDetail.Name}}</h1>
+    <p class="lead">UID {{.StaffDetail.UID}} · {{if .StaffDetail.Active}}aktif{{else}}nonaktif{{end}} · bergabung {{.StaffDetail.JoinDate.Format "02 Jan 2006"}}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="/admin/staff">Kembali</a>
+    <a class="btn btn-primary" href="/admin/staff?edit={{.StaffDetail.ID}}#form">Edit profil</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="panel-head"><h2>Ganti kartu RFID</h2><span class="meta">{{.StaffDetail.UID}}</span></div>
+    <form method="post" action="/admin/staff/{{.StaffDetail.ID}}/card" class="stack">
+      <div class="field">
+        <label for="uid">UID baru</label>
+        <input class="input num" id="uid" name="uid" data-uid required minlength="4" maxlength="32"
+               value="{{.StaffDetail.UID}}" placeholder="Tap kartu baru" style="text-transform:uppercase">
+        <span class="hint" id="uid-hint">Tap kartu di mode ENROLL, lalu simpan.</span>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Simpan kartu</button>
+      </div>
+    </form>
+  </section>
+  <section class="card">
+    <div class="panel-head"><h2>Profil</h2><span class="meta">ID {{.StaffDetail.ID}}</span></div>
+    <div class="detail-list">
+      <div><span>Nama</span><strong>{{.StaffDetail.Name}}</strong></div>
+      <div><span>NIP</span><strong class="num">{{if .StaffDetail.EmployeeCode}}{{.StaffDetail.EmployeeCode}}{{else}}—{{end}}</strong></div>
+      <div><span>Jabatan</span><strong>{{if .StaffDetail.Position}}{{.StaffDetail.Position}}{{else}}—{{end}}</strong></div>
+      <div><span>UID</span><strong class="num">{{.StaffDetail.UID}}</strong></div>
+      <div><span>No. HP</span><strong>{{if .StaffDetail.Phone}}{{.StaffDetail.Phone}}{{else}}—{{end}}</strong></div>
+      <div><span>Status</span><strong>{{if .StaffDetail.Active}}Aktif{{else}}Nonaktif{{end}}</strong></div>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="panel-head"><h2>Riwayat absensi</h2><span class="meta">{{len .History}} baris terakhir</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tanggal</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Telat</th><th>Cepat</th><th>Catatan</th><th></th></tr></thead>
+      <tbody>
+      {{range .History}}
+        <tr>
+          <td class="num">{{.WorkDate.Format "02 Jan 2006"}}</td>
+          <td><span class="badge {{statusClass .Status}}">{{statusLabel .Status}}</span></td>
+          <td class="num">{{hhmm .CheckIn}}</td>
+          <td class="num">{{hhmm .CheckOut}}</td>
+          <td class="num">{{if .LateMinutes}}{{.LateMinutes}} m{{else}}—{{end}}</td>
+          <td class="num">{{if .EarlyMinutes}}{{.EarlyMinutes}} m{{else}}—{{end}}</td>
+          <td class="note-cell">{{if .Note}}{{.Note}}{{else}}—{{end}}</td>
+          <td><a class="btn btn-sm" href="/admin/attendance?date={{.WorkDate.Format "2006-01-02"}}&staff={{.StaffID}}#form">Koreksi</a></td>
+        </tr>
+      {{else}}
+        <tr><td colspan="8" class="empty">Belum ada riwayat absensi.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}

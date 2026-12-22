@@ -1,0 +1,18 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{.Section}}</p>
+    <h1>{{.Title}}</h1>
+    <p class="lead">{{.Message}}</p>
+  </div>
+</div>
+
+<section class="card placeholder-card">
+  <div class="placeholder-icon">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-system"></use></svg>
+  </div>
+  <h2>Modul {{.Title}}</h2>
+  <p class="lead">{{.Message}} Menu sidebar sudah disiapkan agar alur kerja tidak berubah saat modul diaktifkan.</p>
+  <a class="btn" href="/admin">Kembali ke dashboard</a>
+</section>
+{{end}}

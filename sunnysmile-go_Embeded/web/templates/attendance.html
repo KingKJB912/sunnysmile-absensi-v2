@@ -1,0 +1,123 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Absensi &amp; koreksi</p>
+    <h1>Input manual / koreksi</h1>
+    <p class="lead">Filter tanggal/status, tandai sakit/izin/cuti, atau koreksi jam tanpa menghapus riwayat tap.</p>
+  </div>
+  <form method="get" action="/admin/attendance" class="inline date-form">
+    <label for="date">Tanggal</label>
+    <input class="input" id="date" name="date" type="date" value="{{.Date}}">
+    <button class="btn" type="submit">Lihat</button>
+  </form>
+</div>
+
+<form method="get" action="/admin/attendance" class="filter-bar">
+  <input type="hidden" name="date" value="{{.Date}}">
+  <input class="input" type="search" name="q" value="{{.Q}}" placeholder="Cari nama atau UID">
+  <select class="input" name="status">
+    <option value="" {{if eq .StatusFilter ""}}selected{{end}}>Semua status</option>
+    <option value="hadir" {{if eq .StatusFilter "hadir"}}selected{{end}}>Hadir</option>
+    <option value="sakit" {{if eq .StatusFilter "sakit"}}selected{{end}}>Sakit</option>
+    <option value="izin" {{if eq .StatusFilter "izin"}}selected{{end}}>Izin</option>
+    <option value="cuti" {{if eq .StatusFilter "cuti"}}selected{{end}}>Cuti</option>
+  </select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+<section class="card">
+  <div class="panel-head"><h2>Catatan {{.DateLabel}}</h2><span class="meta">{{len .Rows}} baris</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Telat</th><th>Cepat</th><th>Catatan</th><th></th></tr></thead>
+      <tbody>
+      {{range .Rows}}
+        <tr>
+          <td><strong>{{.StaffName}}</strong><div class="meta num">{{.UID}}</div></td>
+          <td><span class="badge {{statusClass .Status}}">{{statusLabel .Status}}</span></td>
+          <td class="num">{{hhmm .CheckIn}}</td>
+          <td class="num">{{hhmm .CheckOut}}</td>
+          <td class="num">{{if .LateMinutes}}{{.LateMinutes}} m{{else}}—{{end}}</td>
+          <td class="num">{{if .EarlyMinutes}}{{.EarlyMinutes}} m{{else}}—{{end}}</td>
+          <td class="note-cell">{{if .Note}}{{.Note}}{{else}}—{{end}}</td>
+          <td><a class="btn btn-sm" href="/admin/attendance?date={{$.Date}}&staff={{.StaffID}}#form">Koreksi</a></td>
+        </tr>
+      {{else}}
+        <tr><td colspan="8" class="empty">Belum ada catatan pada tanggal ini.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{{if .Missing}}
+<section class="card">
+  <div class="panel-head"><h2>Belum tercatat</h2><span class="meta">{{len .Missing}} staf aktif</span></div>
+  <div class="log-list">
+    {{range .Missing}}
+    <div class="log-row">
+      <div><strong>{{.Name}}</strong><div class="meta num">{{.UID}}</div></div>
+      <a class="btn btn-sm" href="/admin/attendance?date={{$.Date}}&staff={{.StaffID}}#form">Isi manual</a>
+    </div>
+    {{end}}
+  </div>
+</section>
+{{end}}
+
+<section class="card" id="form">
+  <div class="panel-head">
+    <h2>{{if .Selected}}Koreksi {{.SelectedName}}{{else}}Input manual{{end}}</h2>
+    <span class="meta">{{.DateLabel}}</span>
+  </div>
+  <form method="post" action="/admin/attendance/save" class="stack">
+    <input type="hidden" name="date" value="{{.Date}}">
+    <div class="grid-2 tight">
+      <div class="field">
+        <label for="staff_id">Staf</label>
+        <select class="input" id="staff_id" name="staff_id" required>
+          <option value="">— pilih staf —</option>
+          {{range .Staff}}
+          <option value="{{.ID}}" {{if eq .ID $.SelectedStaffID}}selected{{end}}>{{.Name}} · {{.UID}}</option>
+          {{end}}
+        </select>
+      </div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select class="input" id="status" name="status">
+          <option value="hadir" {{if eq .SelectedStatus "hadir"}}selected{{end}}>Hadir (dengan jam)</option>
+          <option value="sakit" {{if eq .SelectedStatus "sakit"}}selected{{end}}>Sakit</option>
+          <option value="izin" {{if eq .SelectedStatus "izin"}}selected{{end}}>Izin</option>
+          <option value="cuti" {{if eq .SelectedStatus "cuti"}}selected{{end}}>Cuti</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2 tight" id="time-fields">
+      <div class="field">
+        <label for="check_in">Jam masuk</label>
+        <input class="input" id="check_in" name="check_in" type="time" value="{{with .Selected}}{{hhmm .CheckIn}}{{end}}">
+      </div>
+      <div class="field">
+        <label for="check_out">Jam pulang</label>
+        <input class="input" id="check_out" name="check_out" type="time" value="{{with .Selected}}{{hhmm .CheckOut}}{{end}}">
+      </div>
+    </div>
+    <div class="field">
+      <label for="note">Catatan (opsional)</label>
+      <input class="input" id="note" name="note" maxlength="200" value="{{with .Selected}}{{.Note}}{{end}}" placeholder="Contoh: sakit dengan surat dokter">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Simpan</button>
+      {{if .Selected}}
+      <button class="btn btn-danger" type="submit" form="delete-form">Hapus catatan</button>
+      {{end}}
+    </div>
+    <p class="hint">Rumus: terlambat = jam masuk − ({{.Settings.JamMasuk}} + {{.Settings.ToleransiMenit}} menit); pulang cepat = {{.Settings.JamPulang}} − jam pulang. Jadwal per tanggal menang bila ada.</p>
+  </form>
+  {{if .Selected}}
+  <form method="post" action="/admin/attendance/delete" id="delete-form" data-confirm="Hapus catatan absensi {{.SelectedName}} pada {{.DateLabel}}?">
+    <input type="hidden" name="staff_id" value="{{.SelectedStaffID}}">
+    <input type="hidden" name="date" value="{{.Date}}">
+  </form>
+  {{end}}
+</section>
+{{end}}

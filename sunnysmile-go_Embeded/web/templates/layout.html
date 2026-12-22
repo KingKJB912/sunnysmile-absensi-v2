@@ -1,0 +1,102 @@
+{{define "layout"}}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · SunnySmile</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi admin">
+    <div class="sidebar-head">
+      <a class="brand" href="/admin"><img class="brand-logo" src="/static/logo.svg" alt=""><span>SunnySmile</span></a>
+      <button class="icon-btn mobile-only" id="sidebar-close" type="button" aria-label="Tutup menu">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-close"></use></svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <p class="nav-group">Utama</p>
+      <a class="nav-item {{if eq .Active "dashboard"}}active{{end}}" href="/admin">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-dashboard"></use></svg>Dashboard
+      </a>
+      <a class="nav-item {{if eq .Active "attendance"}}active{{end}}" href="/admin/attendance">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-attendance"></use></svg>Absensi
+      </a>
+      <a class="nav-item {{if eq .Active "staff"}}active{{end}}" href="/admin/staff">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-users"></use></svg>Karyawan &amp; RFID
+      </a>
+
+      <p class="nav-group">Perangkat</p>
+      <a class="nav-item {{if eq .Active "devices"}}active{{end}}" href="/admin/devices">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-device"></use></svg>Perangkat
+      </a>
+
+      <p class="nav-group">Operasional</p>
+      <a class="nav-item {{if eq .Active "schedule"}}active{{end}}" href="/admin/schedule">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-calendar"></use></svg>Jadwal Kerja
+      </a>
+      <a class="nav-item {{if eq .Active "holidays"}}active{{end}}" href="/admin/holidays">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-holiday"></use></svg>Hari Libur
+      </a>
+      <a class="nav-item {{if eq .Active "report"}}active{{end}}" href="/admin/report">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-report"></use></svg>Rekap &amp; Laporan
+      </a>
+
+      <p class="nav-group">Sistem</p>
+      <a class="nav-item {{if eq .Active "settings"}}active{{end}}" href="/admin/settings">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-settings"></use></svg>Pengaturan Klinik
+      </a>
+      <a class="nav-item {{if eq .Active "security"}}active{{end}}" href="/admin/security">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-shield"></use></svg>Akun &amp; Keamanan
+      </a>
+      <a class="nav-item {{if eq .Active "audit"}}active{{end}}" href="/admin/audit">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-audit"></use></svg>Audit Log
+      </a>
+      <a class="nav-item {{if eq .Active "system"}}active{{end}}" href="/admin/system">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-system"></use></svg>Status Sistem
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="avatar">{{.AdminInitial}}</div>
+      <div class="who">
+        <strong>{{.Admin}}</strong>
+        <span>{{.AdminRole}}</span>
+      </div>
+      <form method="post" action="/logout" class="inline">
+        <button class="icon-btn" type="submit" title="Keluar" aria-label="Keluar">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-logout"></use></svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <button class="icon-btn mobile-only" id="sidebar-toggle" type="button"
+              aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-menu"></use></svg>
+      </button>
+      <div class="topbar-title">
+        <span>{{.Section}}</span>
+        <strong>{{.Title}}</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="live"><span class="live-dot"></span> Online</span>
+        <a class="avatar avatar-sm" href="/admin/security" title="Akun &amp; Keamanan">{{.AdminInitial}}</a>
+      </div>
+    </header>
+
+    <main class="container content">
+      {{if .Flash}}<div class="flash {{.FlashKind}}">{{.Flash}}</div>{{end}}
+      {{template "content" .}}
+    </main>
+  </div>
+</div>
+<script src="/static/app.js" defer></script>
+</body>
+</html>{{end}}

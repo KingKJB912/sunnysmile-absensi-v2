@@ -1,0 +1,71 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Rekap bulanan{{if .Settings.ClinicName}} · {{.Settings.ClinicName}}{{end}}</p>
+    <h1>{{.MonthLabel}}</h1>
+    <p class="lead">ALPHA dihitung dari jadwal kerja yang sudah lewat dikurangi hadir/sakit/izin/cuti. Hari libur tidak dihitung.</p>
+  </div>
+  <div class="head-actions">
+    <form method="get" action="/admin/report" class="inline date-form">
+      <label for="month">Bulan</label>
+      <input class="input" id="month" name="month" type="month" value="{{.Month}}">
+      <button class="btn" type="submit">Tampilkan</button>
+    </form>
+    <a class="btn btn-primary" href="/admin/report.xlsx?month={{.Month}}">Unduh Excel</a>
+    <a class="btn" href="/admin/report.csv?month={{.Month}}">CSV</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Nama</th><th>Jabatan</th><th>Jadwal</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Cuti</th><th>Alpha</th>
+        <th>Kehadiran</th><th>Terlambat</th><th>Pulang cepat</th><th>Total jam kerja</th>
+      </tr></thead>
+      <tbody>
+      {{range .Rows}}
+        <tr>
+          <td><strong>{{.Name}}</strong></td>
+          <td>{{if .Position}}{{.Position}}{{else}}—{{end}}</td>
+          <td class="num">{{.ScheduledDays}}</td>
+          <td class="num">{{.Hadir}}</td>
+          <td class="num">{{.Sakit}}</td>
+          <td class="num">{{.Izin}}</td>
+          <td class="num">{{.Cuti}}</td>
+          <td class="num">{{if .Alpha}}<span class="badge belum">{{.Alpha}}</span>{{else}}0{{end}}</td>
+          <td class="num">{{printf "%.1f" .Rate}}%</td>
+          <td class="num">{{.LateDays}} hari / {{.LateMinutes}} m</td>
+          <td class="num">{{.EarlyDays}} hari / {{.EarlyMinutes}} m</td>
+          <td class="num">{{printf "%.2f" .TotalHours}} jam</td>
+        </tr>
+      {{else}}
+        <tr><td colspan="12" class="empty">Belum ada staf.</td></tr>
+      {{end}}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td><strong>Total</strong></td>
+          <td></td>
+          <td class="num">{{.Totals.ScheduledDays}}</td>
+          <td class="num">{{.Totals.Hadir}}</td>
+          <td class="num">{{.Totals.Sakit}}</td>
+          <td class="num">{{.Totals.Izin}}</td>
+          <td class="num">{{.Totals.Cuti}}</td>
+          <td class="num">{{.Totals.Alpha}}</td>
+          <td class="num">{{printf "%.1f" .Totals.Rate}}%</td>
+          <td class="num">{{.Totals.LateDays}} hari / {{.Totals.LateMinutes}} m</td>
+          <td class="num">{{.Totals.EarlyDays}} hari / {{.Totals.EarlyMinutes}} m</td>
+          <td class="num">{{printf "%.2f" .Totals.TotalHours}} jam</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <div class="panel-note">Excel asli (.xlsx) memakai header berwarna, freeze row, dan lebar kolom. CSV tetap tersedia.</div>
+  <form method="post" action="/admin/report/delete" class="form-actions"
+        data-confirm="Hapus semua data absensi bulan {{.MonthLabel}}? Tindakan ini tidak bisa dibatalkan.">
+    <input type="hidden" name="month" value="{{.Month}}">
+    <button class="btn btn-danger" type="submit">Hapus rekap bulan ini</button>
+  </form>
+</section>
+{{end}}

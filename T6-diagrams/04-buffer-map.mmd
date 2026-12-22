@@ -1,0 +1,16 @@
+flowchart LR
+    CARD["Kartu MIFARE<br/>UID 4 byte"] --> SPI["SPI RX buffer<br/>rfid.uid.uidByte[4]"]
+    SPI --> S1["lastUid: String HEX<br/>(display & debug)"]
+    SPI --> S2["lastUidBig: uint64<br/>8 byte (dikirim)"]
+    S2 --> J["JSON body<br/>~95 byte"]
+    J --> HTTP["TCP/WiFi TX<br/>175 byte frame @ 2.4GHz"]
+    HTTP --> REQ["HTTP request<br/>server buffer"]
+    REQ --> ROW1["employee row<br/>uid bigint PK"]
+    REQ --> ROW2["schedule row<br/>status, check_in, late"]
+    REQ --> ROW3["scan_log row<br/>audit trail"]
+    ROW2 --> VIEW["v_dashboard_monthly<br/>agregasi payroll"]
+    ROW3 --> DASH2["Dashboard query"]
+    ROW2 --> DASH2
+
+    style CARD fill:#0f2b2f,color:#fff,stroke:#0f2b2f
+    style ROW3 fill:#f0f8ff,stroke:#2c6fb0

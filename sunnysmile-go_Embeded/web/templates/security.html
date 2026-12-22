@@ -1,0 +1,110 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Akun &amp; keamanan</p>
+    <h1>Profil dan password</h1>
+    <p class="lead">Ganti password langsung di sini. Sesi lain otomatis dicabut setelah password berubah.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="panel-head"><h2>Profil admin</h2><span class="meta">{{.AdminDetail.Role}}</span></div>
+    <form method="post" action="/admin/security/profile" class="stack">
+      <div class="field">
+        <label for="username">Username</label>
+        <input class="input" id="username" value="{{.AdminDetail.Username}}" disabled>
+        <span class="hint">Username tidak diubah dari dashboard.</span>
+      </div>
+      <div class="field">
+        <label for="display_name">Nama tampilan</label>
+        <input class="input" id="display_name" name="display_name" required minlength="2" maxlength="60"
+               value="{{.AdminDetail.DisplayName}}" placeholder="Contoh: dr. Santoso">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Simpan profil</button>
+      </div>
+    </form>
+    <div class="panel-note">
+      Login terakhir: {{dt .AdminDetail.LastLoginAt}} · Dibuat: {{dt .AdminDetail.CreatedAt}}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="panel-head"><h2>Ganti password</h2><span class="meta">min. {{.MinPasswordLen}} karakter</span></div>
+    <form method="post" action="/admin/security/password" class="stack">
+      <div class="field">
+        <label for="current_password">Password lama</label>
+        <div class="pass-wrap">
+          <input class="input" id="current_password" name="current_password" type="password"
+                 autocomplete="current-password" required>
+          <button class="pass-toggle" type="button" data-toggle-pass="current_password">Lihat</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="new_password">Password baru</label>
+        <div class="pass-wrap">
+          <input class="input" id="new_password" name="new_password" type="password"
+                 minlength="{{.MinPasswordLen}}" autocomplete="new-password" required>
+          <button class="pass-toggle" type="button" data-toggle-pass="new_password">Lihat</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="confirm_password">Konfirmasi password baru</label>
+        <div class="pass-wrap">
+          <input class="input" id="confirm_password" name="confirm_password" type="password"
+                 minlength="{{.MinPasswordLen}}" autocomplete="new-password" required>
+          <button class="pass-toggle" type="button" data-toggle-pass="confirm_password">Lihat</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Ganti password</button>
+      </div>
+      <p class="hint">Setelah disimpan, semua sesi lain dicabut dan sesi ini diganti dengan token baru.</p>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <div class="panel-head">
+    <h2>Sesi aktif</h2>
+    <span class="meta">{{.SessionCount}} sesi</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Perangkat</th><th>IP</th><th>Dibuat</th><th>Kedaluwarsa</th><th></th></tr></thead>
+      <tbody>
+      {{range .Sessions}}
+        <tr>
+          <td>
+            <strong>{{if .UserAgent}}{{.UserAgent}}{{else}}Tidak dikenal{{end}}</strong>
+            {{if .Current}}<span class="badge hadir">Sesi ini</span>{{end}}
+          </td>
+          <td class="num">{{if .IP}}{{.IP}}{{else}}—{{end}}</td>
+          <td class="num">{{dt .CreatedAt}}</td>
+          <td class="num">{{dt .ExpiresAt}}</td>
+          <td class="actions">
+            {{if not .Current}}
+            <form method="post" action="/admin/security/sessions/{{.ID}}/revoke"
+                  data-confirm="Cabut sesi ini?">
+              <button class="btn btn-sm btn-danger" type="submit">Cabut</button>
+            </form>
+            {{else}}
+              <span class="meta">Aktif</span>
+            {{end}}
+          </td>
+        </tr>
+      {{else}}
+        <tr><td colspan="5" class="empty">Tidak ada sesi aktif.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{if gt .SessionCount 1}}
+  <form method="post" action="/admin/security/sessions/revoke-others" class="form-actions"
+        data-confirm="Cabut semua sesi selain sesi ini?">
+    <button class="btn btn-danger" type="submit">Cabut semua sesi lain</button>
+  </form>
+  {{end}}
+</section>
+{{end}}

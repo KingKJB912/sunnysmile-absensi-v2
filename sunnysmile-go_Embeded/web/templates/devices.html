@@ -1,0 +1,82 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Perangkat</p>
+    <h1>RFID reader &amp; status</h1>
+    <p class="lead">Status online dihitung dari heartbeat polling mode (≤30 detik). Device key tetap global dari environment.</p>
+  </div>
+</div>
+
+<section class="card">
+  <div class="panel-head"><h2>Daftar perangkat</h2><span class="meta">{{len .Devices}} device</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device</th><th>Lokasi</th><th>Status</th><th>Mode</th><th>Terakhir terlihat</th><th>Aksi</th></tr></thead>
+      <tbody>
+      {{range .Devices}}
+        <tr>
+          <td><strong>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}</strong><div class="meta num">{{.ID}}</div></td>
+          <td>{{if .Location}}{{.Location}}{{else}}—{{end}}</td>
+          <td>
+            {{if .Active}}
+              {{if online .LastSeen}}<span class="badge hadir">Online</span>
+              {{else}}<span class="badge belum">Offline</span>{{end}}
+            {{else}}<span class="badge libur">Nonaktif</span>{{end}}
+          </td>
+          <td><span class="badge {{if eq .Mode "enroll"}}sakit{{else}}hadir{{end}}">{{.Mode}}</span></td>
+          <td class="num">{{dt .LastSeen}}</td>
+          <td class="actions">
+            <form method="post" action="/admin/devices/mode" class="inline">
+              <input type="hidden" name="device_id" value="{{.ID}}">
+              <input type="hidden" name="mode" value="{{if eq .Mode "enroll"}}absen{{else}}enroll{{end}}">
+              <button class="btn btn-sm" type="submit">Set {{if eq .Mode "enroll"}}ABSEN{{else}}ENROLL{{end}}</button>
+            </form>
+            <a class="btn btn-sm" href="/admin/devices?edit={{.ID}}#form">Edit</a>
+          </td>
+        </tr>
+      {{else}}
+        <tr><td colspan="6" class="empty">Belum ada device.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="form">
+  <div class="panel-head"><h2>{{if .EditDevice}}Edit perangkat{{else}}Tambah perangkat{{end}}</h2><span class="meta">Device ID unik</span></div>
+  <form method="post" action="/admin/devices/save" class="stack">
+    <div class="grid-2 tight">
+      <div class="field">
+        <label for="device_id">Device ID</label>
+        <input class="input num" id="device_id" name="device_id" required maxlength="64" placeholder="pintu-utama"
+               value="{{if .EditDevice}}{{.EditDevice.ID}}{{end}}" {{if .EditDevice}}readonly{{end}}>
+      </div>
+      <div class="field">
+        <label for="name">Nama</label>
+        <input class="input" id="name" name="name" required placeholder="Pintu Utama" value="{{if .EditDevice}}{{.EditDevice.Name}}{{end}}">
+      </div>
+      <div class="field">
+        <label for="location">Lokasi</label>
+        <input class="input" id="location" name="location" placeholder="Pintu masuk klinik" value="{{if .EditDevice}}{{.EditDevice.Location}}{{end}}">
+      </div>
+      <div class="field">
+        <label for="active">Status</label>
+        <select class="input" id="active" name="active">
+          {{if .EditDevice}}
+            <option value="1" {{if .EditDevice.Active}}selected{{end}}>Aktif</option>
+            <option value="0" {{if not .EditDevice.Active}}selected{{end}}>Nonaktif</option>
+          {{else}}
+            <option value="1" selected>Aktif</option>
+            <option value="0">Nonaktif</option>
+          {{end}}
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Simpan perangkat</button>
+      {{if .EditDevice}}<a class="btn" href="/admin/devices">Batal</a>{{end}}
+    </div>
+    <p class="hint">Device ID tidak diubah saat edit. Key device tetap dari `.env`.</p>
+  </form>
+</section>
+{{end}}
