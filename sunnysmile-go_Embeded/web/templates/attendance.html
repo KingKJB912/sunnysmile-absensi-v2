@@ -1,30 +1,4 @@
-{{define "content"}}
-<div class="page-head">
-  <div>
-    <p class="eyebrow">Absensi &amp; koreksi</p>
-    <h1>Input manual / koreksi</h1>
-    <p class="lead">Filter tanggal/status, tandai sakit/izin/cuti, atau koreksi jam tanpa menghapus riwayat tap.</p>
-  </div>
-  <form method="get" action="/admin/attendance" class="inline date-form">
-    <label for="date">Tanggal</label>
-    <input class="input" id="date" name="date" type="date" value="{{.Date}}">
-    <button class="btn" type="submit">Lihat</button>
-  </form>
-</div>
-
-<form method="get" action="/admin/attendance" class="filter-bar">
-  <input type="hidden" name="date" value="{{.Date}}">
-  <input class="input" type="search" name="q" value="{{.Q}}" placeholder="Cari nama atau UID">
-  <select class="input" name="status">
-    <option value="" {{if eq .StatusFilter ""}}selected{{end}}>Semua status</option>
-    <option value="hadir" {{if eq .StatusFilter "hadir"}}selected{{end}}>Hadir</option>
-    <option value="sakit" {{if eq .StatusFilter "sakit"}}selected{{end}}>Sakit</option>
-    <option value="izin" {{if eq .StatusFilter "izin"}}selected{{end}}>Izin</option>
-    <option value="cuti" {{if eq .StatusFilter "cuti"}}selected{{end}}>Cuti</option>
-  </select>
-  <button class="btn" type="submit">Filter</button>
-</form>
-
+{{define "rows"}}
 <section class="card">
   <div class="panel-head"><h2>Catatan {{.DateLabel}}</h2><span class="meta">{{len .Rows}} baris</span></div>
   <div class="table-wrap">
@@ -63,6 +37,36 @@
   </div>
 </section>
 {{end}}
+{{end}}
+
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Absensi &amp; koreksi</p>
+    <h1>Input manual / koreksi</h1>
+    <p class="lead">Filter tanggal/status, tandai sakit/izin/cuti, atau koreksi jam tanpa menghapus riwayat tap.</p>
+  </div>
+  <form method="get" action="/admin/attendance" class="inline date-form">
+    <label for="date">Tanggal</label>
+    <input class="input" id="date" name="date" type="date" value="{{.Date}}">
+    <button class="btn" type="submit">Lihat</button>
+  </form>
+</div>
+
+<form method="get" action="/admin/attendance" class="filter-bar">
+  <input type="hidden" name="date" value="{{.Date}}">
+  <input class="input" type="search" name="q" value="{{.Q}}" placeholder="Cari nama atau UID">
+  <select class="input" name="status">
+    <option value="" {{if eq .StatusFilter ""}}selected{{end}}>Semua status</option>
+    <option value="hadir" {{if eq .StatusFilter "hadir"}}selected{{end}}>Hadir</option>
+    <option value="sakit" {{if eq .StatusFilter "sakit"}}selected{{end}}>Sakit</option>
+    <option value="izin" {{if eq .StatusFilter "izin"}}selected{{end}}>Izin</option>
+    <option value="cuti" {{if eq .StatusFilter "cuti"}}selected{{end}}>Cuti</option>
+  </select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+<div data-live-src="/admin/attendance?frag=rows&date={{.Date}}&status={{.StatusFilter}}&q={{urlquery .Q}}" data-live-every="5000">{{template "rows" .}}</div>
 
 <section class="card" id="form">
   <div class="panel-head">

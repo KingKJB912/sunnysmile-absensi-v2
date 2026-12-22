@@ -286,6 +286,20 @@ func (a *App) attendancePage(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "gagal memuat absensi", http.StatusInternalServerError)
 		return
 	}
+	overview, _ := a.store.TodayOverview(ctx, date)
+	var missing []domain.StaffStatus
+	for _, o := range overview {
+		if o.Status == "" {
+			missing = append(missing, o)
+		}
+	}
+	// Polling 5 detik dari app.js hanya meminta tabel catatan + daftar belum tercatat.
+	if r.URL.Query().Get("frag") == "rows" {
+		a.render.fragment(w, "attendance", "rows", map[string]any{
+			"Date": date, "DateLabel": dateLong(day), "Rows": rows, "Missing": missing,
+		})
+		return
+	}
 	staff, err := a.store.ListStaff(ctx)
 	if err != nil {
 		http.Error(w, "gagal memuat staf", http.StatusInternalServerError)
@@ -306,14 +320,6 @@ func (a *App) attendancePage(w http.ResponseWriter, r *http.Request) {
 				selectedName = s.Name
 				break
 			}
-		}
-	}
-
-	overview, _ := a.store.TodayOverview(ctx, date)
-	var missing []domain.StaffStatus
-	for _, o := range overview {
-		if o.Status == "" {
-			missing = append(missing, o)
 		}
 	}
 
